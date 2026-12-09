@@ -75,6 +75,13 @@ def summarize(rows):
                   "lower_credible_5pct": round(beta_quantile(a, bpar, 0.05), 3)}
     return out
 
+# Minimum number of observations in a chat category before the
+# category-specific estimate replaces the global one in the gate. Below
+# this count a single category observation would discard the strategy's
+# whole global record, and a strategy observed once in the category could
+# rank below a strategy never tried there; the switch is deterministic.
+MIN_CATEGORY_N = 5
+
 def _lower_bounds(rows, chat, pa, pb):
     by = {}
     for r in rows:
@@ -82,7 +89,8 @@ def _lower_bounds(rows, chat, pa, pb):
         by.setdefault(f'{r["strategy"]}@{r["chat"]}', []).append(r["outcome"])
     out = {}
     for strat in ("B", "C", "D"):
-        v = by.get(f"{strat}@{chat}", by.get(strat, []))
+        cat = by.get(f"{strat}@{chat}", [])
+        v = cat if len(cat) >= MIN_CATEGORY_N else by.get(strat, [])
         if not v: out[strat] = 0.0; continue
         a = pa + sum(v); b = pb + sum(1 - o for o in v)
         out[strat] = beta_quantile(a, b, 0.05)

@@ -131,7 +131,19 @@ resource is the user's attention.
 The activation gate returns the strategy with the highest lower bound, with
 a **sensitivity gate**: the recommendation is computed under both Beta(1,1)
 and Beta(2,2) priors, and if the two disagree the gate abstains with
-"insufficient data" rather than recommending on a knife's edge. New live
+"insufficient data" rather than recommending on a knife's edge.
+
+A per-category estimate replaces the global one only once the category can
+stand on its own: `MIN_CATEGORY_N = 5` observations of that strategy in
+that category. Below the floor, the global estimate is used. The floor
+prevents an abrupt-switch failure: without it, the first observation in a
+category would discard the strategy's whole global record, and since a
+lower credible bound falls as the sample thins, a strategy observed once
+in the category (a single miss, say) could rank below a strategy never
+tried there at all — the ranking inverts exactly where the evidence is
+thinnest. The switch is deterministic, and it is a gate-internal
+stabilization, separate from hierarchical pooling (see Metrics
+discipline), which remains unintroduced. New live
 results are appended by `model/self_update.py`, which recalibrates and bumps
 the model version in the same step; the coverage check verifies that the
 number of live rows and the number of changelog lines agree, so a missed
@@ -177,6 +189,12 @@ The update rules are asymmetric, and the asymmetry is the design:
   complaints about frequency: trust is measured separately from accuracy,
   and a frequency complaint lowers the presentation frequency regardless of
   how accurate the presentations are.
+
+The trial-log aggregator (`pipeline/trial_aggregate.py`) judges the rate
+window and the two-consecutive-windows condition mechanically, reporting
+each separately; the residence condition it marks not judged — the trial
+log records outcomes, not level-change history — so its overall promotion
+verdict never reads "met" while a stated condition is unjudged.
 
 Level decisions are evaluated with a loss form that includes the user's
 side: the cost of an error when the system handles the item, the

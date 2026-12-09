@@ -3,8 +3,10 @@
 that the trial log and the calibration model agree with each other.
 
 - The trial log is readable and its decision-point records can be counted.
-- The number of live rows in the dataset matches the number of update lines
-  in the model CHANGELOG (detects missed self-updates).
+- The number of live rows in the dataset matches the number of self-update
+  entry lines in the model CHANGELOG (detects missed self-updates). Only
+  lines in self_update.py's own output format ("- YYYY-MM-DD vX.Y.Z: ...")
+  count; the CHANGELOG's explanatory prose bullets do not.
 - MODEL_VERSION matches the latest version in the model CHANGELOG.
 - When a checker state file exists, three checker checks are also performed:
   flag totals in the state file vs. checker records in the trial log;
@@ -36,11 +38,11 @@ ds = [json.loads(l) for l in open(ds_path) if l.strip()] if ds_path.exists() els
 live = [r for r in ds if r.get("round") == "live"]
 chg_path = MODEL / "CHANGELOG.md"
 chg = chg_path.read_text() if chg_path.exists() else ""
-chg_n = len(re.findall(r"^- ", chg, re.M))
+chg_n = len(re.findall(r"^- \d{4}-\d{2}-\d{2} v\d+\.\d+\.\d+:", chg, re.M))
 ver_path = MODEL / "MODEL_VERSION"
 ver = ver_path.read_text().strip() if ver_path.exists() else ""
 if live and chg_n < len(live):
-    issues.append(f"possible missed self-update: {len(live)} live rows vs. {chg_n} CHANGELOG lines")
+    issues.append(f"possible missed self-update: {len(live)} live rows vs. {chg_n} self-update entry lines in CHANGELOG")
 if chg:
     latest = re.findall(r"v(\d+\.\d+\.\d+)", chg)
     if latest and latest[-1] != ver:
