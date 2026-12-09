@@ -1,0 +1,14 @@
+{
+ "scanned": 5,
+ "ok": 0,
+ "below_threshold": 0,
+ "confirmed_seqs": [],
+ "candidate_seqs": [
+  4
+ ],
+ "suppressed_receipt": 0,
+ "suppressed_correction": 0,
+ "suppressed_excluded": 0,
+ "held_new_chat": 3,
+ "pending_newest": 1
+}

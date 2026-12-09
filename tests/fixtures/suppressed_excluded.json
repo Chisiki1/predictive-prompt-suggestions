@@ -1,0 +1,49 @@
+{
+ "items": [
+  {
+   "chat_id": "chat-excluded",
+   "agent_id": "agent-1",
+   "seq": 1,
+   "chars": 50,
+   "has_token": false,
+   "has_create_options": false,
+   "tail": ""
+  },
+  {
+   "chat_id": "chat-excluded",
+   "agent_id": "agent-1",
+   "seq": 2,
+   "chars": 50,
+   "has_token": false,
+   "has_create_options": false,
+   "tail": ""
+  },
+  {
+   "chat_id": "chat-excluded",
+   "agent_id": "agent-1",
+   "seq": 3,
+   "chars": 50,
+   "has_token": false,
+   "has_create_options": false,
+   "tail": ""
+  },
+  {
+   "chat_id": "chat-excluded",
+   "agent_id": "agent-1",
+   "seq": 4,
+   "chars": 800,
+   "has_token": false,
+   "has_create_options": false,
+   "tail": "The migration is complete and every check passed. The full summary is in the attached report, and the numbers there match the source records line by line."
+  },
+  {
+   "chat_id": "chat-excluded",
+   "agent_id": "agent-1",
+   "seq": 5,
+   "chars": 60,
+   "has_token": false,
+   "has_create_options": false,
+   "tail": ""
+  }
+ ]
+}

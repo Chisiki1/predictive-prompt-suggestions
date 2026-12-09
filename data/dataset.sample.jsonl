@@ -1,0 +1,16 @@
+{"round": 1, "case": "S1", "chat": "research", "strategy": "B", "outcome": 1.0, "verdict": "hit"}
+{"round": 1, "case": "S1", "chat": "research", "strategy": "C", "outcome": 0.5, "verdict": "partial"}
+{"round": 1, "case": "S2", "chat": "research", "strategy": "B", "outcome": 0.5, "verdict": "partial"}
+{"round": 1, "case": "S2", "chat": "research", "strategy": "C", "outcome": 1.0, "verdict": "hit"}
+{"round": 2, "case": "S3", "chat": "ops", "strategy": "B", "outcome": 1.0, "verdict": "hit"}
+{"round": 2, "case": "S3", "chat": "ops", "strategy": "C", "outcome": 0.0, "verdict": "miss"}
+{"round": 2, "case": "S4", "chat": "ops", "strategy": "B", "outcome": 0.0, "verdict": "miss"}
+{"round": 2, "case": "S4", "chat": "ops", "strategy": "C", "outcome": 0.5, "verdict": "partial"}
+{"round": 2, "case": "S5", "chat": "ops", "strategy": "D", "outcome": 0.5, "verdict": "partial"}
+{"round": 3, "case": "S6", "chat": "chat", "strategy": "B", "outcome": 1.0, "verdict": "hit"}
+{"round": 3, "case": "S6", "chat": "chat", "strategy": "C", "outcome": 1.0, "verdict": "hit"}
+{"round": 3, "case": "S7", "chat": "chat", "strategy": "B", "outcome": 0.5, "verdict": "partial"}
+{"round": 3, "case": "S7", "chat": "chat", "strategy": "C", "outcome": 0.0, "verdict": "miss"}
+{"round": 3, "case": "S8", "chat": "chat", "strategy": "D", "outcome": 0.0, "verdict": "miss"}
+{"round": "live", "case": "L1", "chat": "ops", "strategy": "C", "outcome": 1.0, "verdict": "hit"}
+{"round": "live", "case": "L2", "chat": "research", "strategy": "C", "outcome": 0.5, "verdict": "partial"}

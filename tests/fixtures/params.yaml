@@ -1,0 +1,15 @@
+checker:
+  rule_id: reply-options-presentation
+  checker_mode: observe
+  checker_interval_min: 30
+  checker_min_chars: 200
+  checker_min_sample: 3
+  checker_aux_lookback: 5000
+  suggest_markers:
+    - "next step"
+    - "would you like"
+    - "shall I"
+    - "next:"
+    - "?"
+  checker_excluded_chats:
+    - {chat_id: "chat-excluded", reason: "fixture for the exclusion rule"}

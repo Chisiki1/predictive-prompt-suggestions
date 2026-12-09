@@ -1,0 +1,87 @@
+# Design parameters for the predictive prompt suggestion system.
+# Copy to params.yaml in your state directory and adjust. Parameter changes
+# are recorded as versions in the history section at the bottom; each change
+# entry carries a one-line prediction of what should improve, which the next
+# aggregation run checks against the results.
+version: "1.7.1"
+params:
+  candidate_max: 2              # maximum number of candidates per presentation
+  firing_mode: strong           # presentation strength: strong = present at anything that looks like a decision point; standard = decision points only
+  suggestion_layer: always_on_all  # the suggestion layer is attached to basically every reply; its purpose is reducing the user's typing burden, which a "substantive replies only" scope does not achieve. Omit only when the reply itself is an options presentation (duplication), or when no next step is contextually possible
+  suggestion_no_repeat: true    # never present the same suggestion text twice in a row; boilerplate repetition consumes frequency with zero information and erodes trust. A suggestion must name the concrete next step in its context
+  state_supply_silence_min: 30  # reporting gap (minutes) after which state is supplied proactively
+  speculation_heavy_threshold: 0.7  # threshold on the presentation side for heavy preparation (preparation and presentation thresholds are separated: prepare broadly and cheaply, present strictly)
+  preparation_breadth: wide     # the preparation side is cast wide at a low threshold (zero interruption cost; the waste is cheap computation only)
+  firing_rule: expected_value   # triggering uses a per-kind expected-value rule (savings when adopted x calibrated probability - presentation cost), not a fixed threshold; thresholds are derived backwards from target coverage
+  contrast_option_allowed: true # a third candidate is allowed only as a contrasting "keep current state / defer" option (the normal maximum stays 2)
+  status_supply_trigger: breakpoint_primary  # state supply is triggered primarily by breakpoints (milestones, stage completions, the user returning); the clock (30 min) is secondary
+  friction_min_impact: high     # minimum impact level at which friction (one step that takes the user's prior judgment first) is inserted
+  ladder_promote_window: 10     # number of recent cases used for an automation-level promotion judgment
+  ladder_promote_rate: 0.8      # share of (exact match + adopted with edits) required for promotion
+  ladder_promote_min_residence_days: 7   # promotion requires a minimum residence time (slow switching is beneficial: Kaber & Endsley 2004)
+  ladder_promote_consecutive_windows: 2  # promotion requires the condition to hold in consecutive windows (asymmetric, with hysteresis; demotion is immediate)
+  demotion_two_stage: true      # two-stage demotion (drift-diffusion style): at warning level (error rate ~2 sigma) promotion is suspended and observation intensified; at confirmed drift (~3 sigma) the Beta posterior is reinitialized on post-warning data only
+  gate_uses_lower_bound: true   # activation and promotion judgments use the Beta lower credible bound (5%), not the posterior mean (automatically conservative at small samples)
+  exploration_low_risk_only: true  # exploration: untried kinds only at low risk, with probabilistic triggering proportional to posterior probability (a limited transfer of Thompson sampling)
+  dissatisfaction_is_demotion_trigger: true  # an explicit user correction or complaint is an independent demotion trigger (Feigh et al. 2012)
+record_format: v2.1  # v2.1 adds: propensity (the probability with which a candidate was presented) / persistence (whether an adopted candidate survived later turns) / retrospective correctness of candidates / reverse-direction candidate flag
+record_format_v2_note: v2 # two-axis classification (forward demand / backward reaction, compound labels allowed), records of abstention (for coverage measurement), splitting of no-response (considered and deferred / possibly not considered), separation of event time and record time, transcript references, an out-of-taxonomy bucket
+taxonomy_v2:
+  forward: [judgment, status_monitoring, status_verifying, question, material, instruction, direction]
+  backward: [correction_content, correction_form, approval, feedback, steering]
+  out_of_scope: out-of-taxonomy / new demand (a formal record destination; its share is the continuing coverage indicator, and its accumulation triggers adding a category)
+  boundary_note: before adding a category, write its operational boundary definition and boundary examples (the pairs correction-vs-feedback and status-check-vs-question are the boundaries where cases sink)
+  boundary_file: taxonomy_boundaries.md  # boundary definitions in the six-field form; decision rules are written only for overlapping pairs, and boundary examples are grown from real disagreements in weekly double classification
+decisions_store: decisions.jsonl  # decided items are managed as structured records (status, decision date, successor links, basis reference, revisit condition). No uniform expiry; revisiting is judged by whether the premises changed
+materials_freshness: change_speed_classes  # materials carry a change-speed class (never/slow/fast); fast materials are re-verified against the real object at use time, and are not presented unverified
+metrics_split: true  # metrics are split into "used for decisions" and "observation only (never turned into targets)". A zero target for unpresented items is explicitly prohibited. Adoption rate is read together with proposal difficulty. Status-check counts are not interpreted on their own
+backtest_role: veto_only  # backtests are for rejection (veto) only; they are not evidence for adoption
+impact_model_required: true  # a parameter change requires a prior declaration of its impact model (level change or slope change); kinds not targeted by the change are read as the control series
+pooling: not_yet  # hierarchical pooling is not introduced yet. Introduction condition: roughly 100 live cases in total, or n >= 20 in a single category. Even after introduction, promotion gates are judged on the category's own data only; pooled estimates are for prediction and display only
+# Automation levels by demand kind x function. Levels: 1 = observe ...
+# 5 = act and report afterwards.
+# Semantics of the caps: for the decision function, the cap is the level at
+# which "the system selects and the user approves before execution" (levels
+# with veto-less execution or after-the-fact notification are not used).
+# Starting configuration: with no track record, every kind starts at low
+# automation levels. Levels rise only through the promotion rule
+# (ladder_promote_* above); they are never set by hand to a promoted state.
+ladder:
+  judgment:    {info: 2, analysis: 1, decision: 1, action: 1}
+  status:      {info: 2, analysis: 1, decision: 1, action: 1}
+  correction:  {info: 2, analysis: 1, decision: 1, action: 1}
+  question:    {info: 2, analysis: 1, decision: 1, action: 1}
+  material:    {info: 2, analysis: 1, decision: 1, action: 1}
+ladder_caps:
+  judgment:    {decision: 3}
+  direction:   {decision: 3}
+  correction:  {analysis: 2, decision: 2}
+checker:
+  rule_id: reply-options-presentation  # target rule: a substantive reply to the user closes with tappable options or a context-specific suggestion
+  checker_mode: enforce          # observe | enforce | off. In enforce mode only confirmed flags are returned, subject to the daily caps below
+  checker_interval_min: 30       # interval between checker runs (minutes). The coverage check treats a gap of more than 2x this value + 30 minutes as an anomaly
+  checker_min_chars: 200         # substantiveness threshold (body length of a turn-final reply). Set provisionally; re-derive from the length distribution observed in observe mode
+  checker_min_sample: 3          # new chats with fewer items of evidence than this are held, not flagged
+  checker_aux_lookback: 5000     # lookback width (in seq) for the auxiliary scan that decides whether an options call happened (call seqs and boundary seqs). Set well above the longest expected turn length
+  checker_daily_cap_total: 30    # daily cap on returns in enforce mode (all chats)
+  checker_daily_cap_per_chat: 5  # daily cap on returns in enforce mode (per chat)
+  suggest_markers:               # prose-suggestion markers (kept narrow at first; if one appears in the last 400 characters of a reply, the item becomes a candidate, not a confirmed flag). Localize these to the language of your replies
+    - "next step"
+    - "would you like"
+    - "shall I"
+    - "next:"
+    - "?"
+  checker_excluded_chats: []     # out-of-scope chats, as a list of {chat_id, reason}. Empty when every chat's replies are readable; if a chat cannot be read, record it here with the reason
+# Design-evolution notes for this parameter set. The entries record what
+# changed in the design and why, as method; they are not a timeline of any
+# particular deployment. Dates are omitted for that reason: keep the
+# version sequence, and add your own dates when you adopt the set.
+history:
+  - {version: "1.0.0", note: "initial values; with no track record, all kinds start at low automation levels"}
+  - {version: "1.1.0", note: "the adaptation layer (automation levels, context-dependent variability, rule self-updates) added"}
+  - {version: "1.2.0", note: "presentation split into two layers (suggestion layer + decision-point preparation), because preparation and presentation have different cost structures"}
+  - {version: "1.3.0", note: "prior-work alignment applied (asymmetric level changes, Beta lower credible bound, two-axis classification, record format v2)"}
+  - {version: "1.4.0", note: "full inspection applied (structured decision records, sensitivity gate, separation of preparation/presentation thresholds, metric split, backtests restricted to veto use)"}
+  - {version: "1.5.0", note: "suggestion layer extended to basically all replies, because a narrower scope does not reach the replies where the typing burden sits"}
+  - {version: "1.6.0", note: "checker section added. The reply conformance checker has two modes, observe and enforce: observe exists so that detection can be validated on real traffic before any return is issued"}
+  - {version: "1.7.1", note: "enforce is the recommended operating point once the flag rules have proven stable in observe mode. In enforce mode, confirmed flags are returned on the spot and the reply is re-issued with a proper closing. False positives are measured by the rebuttal-receipt rate"}

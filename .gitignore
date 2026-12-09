@@ -1,0 +1,8 @@
+# Operator runtime state (not repository content)
+params.yaml
+trial-log.md
+scan-state.json
+decisions.jsonl
+model/dataset.jsonl
+__pycache__/
+*.pyc

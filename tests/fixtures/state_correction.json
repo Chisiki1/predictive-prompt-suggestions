@@ -1,0 +1,31 @@
+{
+ "version": 1,
+ "rule_id": "reply-options-presentation",
+ "created_at": "2026-01-01T00:00:00+00:00",
+ "last_scan_at": null,
+ "agents": {
+  "agent-1": {
+   "chat_id": "chat-1",
+   "mechanical_cursor": 3,
+   "prev_mechanical_cursor": 0,
+   "semantic_cursor": 0,
+   "seen_turns": 10
+  }
+ },
+ "totals": {
+  "scans": 1,
+  "flags_confirmed": 0,
+  "flags_candidate": 0,
+  "suppressed_receipt": 0,
+  "suppressed_correction": 0,
+  "suppressed_excluded": 0,
+  "held_new_chat": 0
+ },
+ "receipts": {},
+ "awaiting_correction": {
+  "chat-1": {
+   "after_seq": 3,
+   "remaining": 1
+  }
+ }
+}
