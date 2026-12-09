@@ -1,5 +1,7 @@
 # predictive-prompt-suggestions
 
+**Version 0.1.0** — see [CHANGELOG.md](CHANGELOG.md) for what each release contains.
+
 A system that predicts a user's next prompt to an AI agent — the decision,
 status check, correction, or instruction they are about to type — prepares
 it in advance as a small set of tappable candidates, and leaves the user
